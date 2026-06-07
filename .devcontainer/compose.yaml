@@ -28,6 +28,7 @@ services:
       - POSTGRES_USER
       - POSTGRES_PASSWORD
       - POSTGRES_DB
+      - ANALYST_PASSWORD
     shm_size: 256m
     volumes:
       - type: bind
