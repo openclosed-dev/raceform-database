@@ -1,0 +1,80 @@
+package org.example;
+
+import java.math.BigDecimal;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
+
+public class ResultProcessor implements ItemProcessor<RawResult, Runner> {
+
+    @SuppressWarnings("unused")
+    private static final Logger LOG = LoggerFactory.getLogger(ResultProcessor.class);
+
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("H:mm");
+    private static final Pattern DIGITS = Pattern.compile("\\d+");
+
+    private RawResult previous;
+    private Race race;
+
+    @Override
+    public Runner process(RawResult item) {
+
+        if (!item.isInSameRace(this.previous)) {
+            this.race = createRace(item);
+        }
+
+        this.previous = item;
+
+        return createRunner(this.race, item);
+    }
+
+    private static Race createRace(RawResult item) {
+        return new Race(
+            UUID.randomUUID(),
+            RacecourseParser.parse(item.course()),
+            item.date().toLocalDate(),
+            LocalTime.parse(item.off(), TIME_FORMATTER),
+            item.name(),
+            item.type(),
+            item.dist(),
+            item.going(),
+            item.ran()
+        );
+    }
+
+    private static Runner createRunner(Race race, RawResult item) {
+        Integer order = null;
+        String reason = "";
+
+        if (DIGITS.matcher(item.pos()).matches()) {
+            int value = Integer.parseInt(item.pos());
+            if (value > 0) {
+                order = value;
+            }
+        } else {
+            reason = item.pos();
+        }
+
+        return new Runner(
+            race,
+            Horse.parse(item.horse(), race.date(), item.age()),
+            toInt(item.num()),
+            toInt(item.draw()),
+            order,
+            reason,
+            item.jockey(),
+            item.trainer(),
+            item.age(),
+            item.sex()
+        );
+    }
+
+    private static Integer toInt(BigDecimal value) {
+        return value != null ? value.intValue() : null;
+    }
+}
