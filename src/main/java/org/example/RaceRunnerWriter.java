@@ -51,8 +51,9 @@ public class RaceRunnerWriter implements ItemWriter<Runner> {
         jdbcTemplate.batchUpdate("""
             INSERT INTO raceform.race(
             race_id, racecourse_id, race_date, post_time,
-            race_name, race_type, distance, going, runners)
-            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+            race_name, race_type, race_class, race_level,
+            distance, going, runners)
+            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             races,
             races.size(),
@@ -63,9 +64,11 @@ public class RaceRunnerWriter implements ItemWriter<Runner> {
                 ps.setTime(4, Time.valueOf(race.postTime()));
                 ps.setString(5, race.name());
                 ps.setString(6, race.type());
-                ps.setString(7, race.distance());
-                ps.setString(8, race.going());
-                ps.setInt(9, race.runners());
+                ps.setObject(7, race.raceClass(), Types.INTEGER);
+                ps.setString(8, race.level());
+                ps.setString(9, race.distance());
+                ps.setString(10, race.going());
+                ps.setInt(11, race.runners());
             }
         );
     }

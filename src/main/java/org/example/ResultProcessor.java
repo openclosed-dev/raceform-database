@@ -34,6 +34,7 @@ public class ResultProcessor implements ItemProcessor<RawResult, Runner> {
     }
 
     private static Race createRace(RawResult item) {
+        var raceClass = parseClass(item.clazz());
         return new Race(
             UUID.randomUUID(),
             RacecourseParser.parse(item.course()),
@@ -41,6 +42,8 @@ public class ResultProcessor implements ItemProcessor<RawResult, Runner> {
             LocalTime.parse(item.off(), TIME_FORMATTER),
             item.name(),
             item.type(),
+            raceClass,
+            fixPattern(raceClass, item.pattern()),
             item.dist(),
             item.going(),
             item.ran()
@@ -76,5 +79,19 @@ public class ResultProcessor implements ItemProcessor<RawResult, Runner> {
 
     private static Integer toInt(BigDecimal value) {
         return value != null ? value.intValue() : null;
+    }
+
+    private static Integer parseClass(String value) {
+        if (value == null || value.isEmpty()) {
+            return null;
+        }
+        return Integer.parseInt(value.substring(6));
+    }
+
+    private static String fixPattern(Integer clazz, String pattern) {
+        if (clazz != null && clazz.intValue() > 1) {
+            return null;
+        }
+        return pattern;
     }
 }

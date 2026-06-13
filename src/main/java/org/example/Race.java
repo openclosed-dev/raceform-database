@@ -12,6 +12,8 @@ public record Race(
     LocalTime postTime,
     String name,
     String type,
+    Integer raceClass,
+    String level,
     String distance,
     String going,
     int runners
