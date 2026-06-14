@@ -7,6 +7,9 @@ public record Racecourse(
     String country
 ) {
 
+    public static final Racecourse ASCOT_GB = new Racecourse("Ascot", "GB");
+    public static final Racecourse ASCOT_AUS = new Racecourse("Ascot", "AUS");
+
     public Racecourse {
         Objects.requireNonNull(name);
         name = name.trim();
@@ -14,15 +17,5 @@ public record Racecourse(
 
     public static Racecourse parse(String text) {
         return RacecourseParser.parse(text);
-    }
-
-    public boolean isSameAs(Racecourse other) {
-        if (!name.equals(other.name)) {
-            return false;
-        }
-        if (country == null && other.country != null) {
-            return false;
-        }
-        return country.equals(other.country);
     }
 }

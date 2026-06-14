@@ -1,6 +1,7 @@
 package org.example;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
@@ -35,10 +36,11 @@ public class ResultProcessor implements ItemProcessor<RawResult, Runner> {
 
     private static Race createRace(RawResult item) {
         var raceClass = parseClass(item.clazz());
+        var course = Racecourse.parse(item.course());
         return new Race(
             UUID.randomUUID(),
-            RacecourseParser.parse(item.course()),
-            item.date().toLocalDate(),
+            fixRacecourse(course, item.date(), item.type()),
+            item.date(),
             LocalTime.parse(item.off(), TIME_FORMATTER),
             item.name(),
             item.type(),
@@ -94,4 +96,16 @@ public class ResultProcessor implements ItemProcessor<RawResult, Runner> {
         }
         return pattern;
     }
+
+    private static final LocalDate ASCOT_JUMP_SEASON_START_2025 = LocalDate.of(2025, 11, 01);
+
+    private static Racecourse fixRacecourse(Racecourse course, LocalDate date, String type) {
+        if (course.equals(Racecourse.ASCOT_GB) && "Flat".equals(type)
+            && date.getYear() == 2025
+            && !date.isBefore(ASCOT_JUMP_SEASON_START_2025)) {
+            return Racecourse.ASCOT_AUS;
+        }
+        return course;
+    }
 }
+

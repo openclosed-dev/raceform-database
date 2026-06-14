@@ -227,7 +227,7 @@ public class JobConfig {
     private static RawResult mapToResult(ResultSet rs, int rowNum) throws SQLException {
         return new RawResult(
             // race
-            rs.getDate(1),
+            rs.getDate(1).toLocalDate(),
             rs.getString(2),
             rs.getInt(3),
             rs.getString(4),

@@ -1,11 +1,11 @@
 package org.example;
 
 import java.math.BigDecimal;
-import java.sql.Date;
+import java.time.LocalDate;
 
 public record RawResult(
     // race
-    Date date,
+    LocalDate date,
     String course,
     int id,
     String off,
